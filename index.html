@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Short Story Architect & Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f7f7f7; }
+        .tab-content { display: none; }
+        .active-tab-content { display: block; }
+
+        /* Custom Colors for Highlighting */
+        .color-weak-adverbs { background-color: #F8BBD0; /* Pink Lighten */ }
+        .color-flat-verbs { background-color: #B3E5FC; /* Light Blue Lighten */ }
+        .color-weak-verbs { background-color: #FFECB3; /* Amber Lighten */ }
+        .color-filter-words { background-color: #C8E6C9; /* Green Lighten */ }
+        .color-bad-starts { background-color: #D1C4E9; /* Purple Lighten */ }
+        .color-just-bad { background-color: #FFCCBC; /* Deep Orange Lighten */ }
+        .color-stop-words { background-color: #FFD54F; /* Amber Dark */ }
+        .color-fake-stuff { background-color: #BCAAA4; /* Brown Lighten */ }
+        .color-basic-verbs { background-color: #A7FFEB; /* Teal Lighten */ }
+        .color-basic-words { background-color: #DCEDC8; /* Light Green Lighten */ }
+        
+        /* Repetition Class - New style for underlining */
+        .color-repetition { 
+            text-decoration: underline; 
+            text-decoration-color: #E91E63; /* Deep Pink for emphasis */
+            text-decoration-style: wavy;
+            font-weight: 600;
+        }
+
+        /* Style for the individual sentence input boxes */
+        .sentence-input {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            width: 100%;
+            transition: border-color 0.2s;
+            line-height: 1.5;
+        }
+        .sentence-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 1px #3b82f6;
+        }
+
+        /* Style for the contentEditable visual editor */
+        #visual-editor {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            white-space: pre-wrap; /* Ensures that multiple spaces and newlines are respected */
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="app" class="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl p-6 md:p-10">
+        <h1 class="text-3xl font-bold text-center text-blue-800 mb-6">
+            ✍️ Short Story Architect & Editor
+        </h1>
+
+        <!-- Tab Navigation -->
+        <div class="flex flex-wrap border-b border-gray-200 mb-6">
+            <button class="tab-btn py-2 px-4 text-sm font-medium text-center text-gray-600 rounded-t-lg border-b-2 border-transparent hover:text-blue-600 hover:border-blue-300 active" data-tab="blueprint">
+                1. The Blueprint 🗺️
+            </button>
+            <button class="tab-btn py-2 px-4 text-sm font-medium text-center text-gray-600 rounded-t-lg border-b-2 border-transparent hover:text-blue-600 hover:border-blue-300" data-tab="draft">
+                2. The Draft📝
+            </button>
+            <button class="tab-btn py-2 px-4 text-sm font-medium text-center text-gray-600 rounded-t-lg border-b-2 border-transparent hover:text-blue-600 hover:border-blue-300" data-tab="editor">
+                3. The Editor 🔍
+            </button>
+            <button class="tab-btn py-2 px-4 text-sm font-medium text-center text-gray-600 rounded-t-lg border-b-2 border-transparent hover:text-blue-600 hover:border-blue-300" data-tab="tips">
+                4. Story Tips 💡
+            </button>
+        </div>
+
+        <!-- Tab Content Containers -->
+        <div id="tab-container">
+
+            <!-- Tab 1: Blueprint -->
+            <div id="blueprint" class="tab-content active-tab-content space-y-6">
+                <h2 class="text-xl font-semibold text-blue-700">1. The Core Concept: 1 Adult, 1 Place, 1 Problem, 1 Minute</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input id="story-title" type="text" placeholder="Story Title" class="p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 md:col-span-2">
+                    <input id="word-count-target" type="number" placeholder="Target Word Count (e.g., 500)" class="p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    <input id="paragraph-count-target" type="number" placeholder="Number of Paragraphs" class="p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    <textarea id="pitch" rows="2" placeholder="Pitch (1-2 sentence summary). Eg. Merv, a garbageman finds a diamond ring sitting on a trashcan lid in a wealthy suburb." class="w-full p-3 border rounded-lg focus:ring-blue-500 focus:border-blue-500 md:col-span-4"></textarea>
+                </div>
+
+                <h3 class="text-lg font-medium mt-4 text-gray-700">2. Orientation - set up the story (WHO, WHERE, WHAT)</h3>
+                <!-- FIX: Removed markdown bolding (**) -->
+                <p class="text-sm italic text-gray-500">Remember: Every paragraph must begin with an <strong>Action</strong> sentence. Keep them minimal (small) and within a short time frame. Actions are not the star of the story. All the other sentences are.</p>
+                <div class="space-y-3">
+                    <textarea id="who" rows="2" placeholder="WHO: Name, defining trait, current emotional state (e.g., Merv, garbageman, suspicion and caution)." class="w-full p-3 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    <textarea id="where" rows="2" placeholder="WHERE: Three specific sensory details of the place (e.g., smell of rubbish, laughing kookaburra, stale air)." class="w-full p-3 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    <textarea id="what" rows="2" placeholder="WHAT: The character's reason for being there - what are they doing? Merv emptying bins on final street before going on fishing holiday." class="w-full p-3 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+
+                <h3 class="text-lg font-medium mt-4 text-gray-700">3. The Rising Action</h3>
+                <div class="space-y-3">
+                    <!-- TENSION -->
+                    <textarea id="plan-tension" rows="2" placeholder="TENSION: The problem begins/Escalation 1. What's the starting Action for Paragraph 2? What descriptive details do you need? (Focus: Atmosphere - what is happening?)" class="w-full p-3 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+
+                    <!-- FLASHBACK (Optional Story Type) -->
+                    <textarea id="plan-flashback" rows="2" placeholder="FLASHBACK (Optional for more word count. It can also be placed in the Orientation.): The brief, terrifying memory that explains the current situation." class="w-full p-3 border rounded-lg border-dashed focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    
+                    <!-- COMPLICATION -->
+                    <textarea id="plan-complication" rows="2" placeholder="COMPLICATION: Obstacle Introduced/Escalation 2. What's the Action for the central conflict paragraph? What Atmosphere surrounds it? (Focus: Atmosphere - what is happening?)" class="w-full p-3 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+
+                    <!-- RESOLUTION -->
+                    <textarea id="plan-resolution" rows="2" placeholder="RESOLUTION: The Outcome & Immediate End. What's the final Action that resolves the story?" class="w-full p-3 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+                <button onclick="document.querySelector('[data-tab=draft]').click();" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                    Proceed to Draft 📝
+                </button>
+            </div>
+
+            <!-- Tab 2: Draft -->
+            <div id="draft" class="tab-content">
+                <h2 class="text-xl font-semibold text-blue-700 mb-2">2. Structured Drafting (35 Sentence Minimum)</h2>
+                <p class="text-gray-600 mb-6 text-sm">Follow the strict sentence order for each paragraph. Each input box should contain a <strong>single, complete sentence</strong>.</p>
+                
+                <!-- Hidden textarea to store the combined draft for analysis -->
+                <textarea id="story-draft-input" style="display: none;"></textarea>
+
+                <!-- Paragraph 1: WHO (Orientation) -->
+                <div id="p1" class="space-y-3 mb-8 p-4 bg-gray-50 rounded-lg border-l-4 border-blue-400 shadow-md">
+                    <h3 class="font-bold text-lg text-blue-800">Paragraph 1: WHO (6 Sentences)</h3>
+                    <p class="text-xs text-gray-500 italic">Focus: Description & Story</p>
+                    <label class="block text-sm font-medium text-gray-700">1. ACTION (Must start paragraph):</label>
+                    <textarea id="p1_s1_action" rows="3" class="sentence-input" placeholder="Character performs a clear action (eg Pulling up to the fourth-last house in the street, Merv raised an elbow to the window, lined up the robotic arm, and heaved on the lever that lifted the green bin with a hiss.)"></textarea>
+                    <label class="block text-sm font-medium text-gray-700">2. DESCRIPTION:</label>
+                    <textarea id="p1_s2_descr" rows="3" class="sentence-input" placeholder="Vivid detail about the character or immediate surroundings.(eg Across the bug-splattered windscreen, sunlight glared, bouncing into his dark eyes as the engine grumbled beneath him.)"></textarea>
+                    <label class="block text-sm font-medium text-gray-700">3. DESCRIPTION:</label>
+                    <textarea id="p1_s3_descr" rows="3" class="sentence-input" placeholder="Another distinct descriptive detail. (eg Foul odours clung to his lime-green hi-viz shirt.)"></textarea>
+                    <label class="block text-sm font-medium text-gray-700">4. THINKING / FEELING (Character Internal):</label>
+                    <textarea id="p1_s4_int" rows="3" class="sentence-input" placeholder="What the character thinks or feels in this moment. (eg With a tired sigh, he wondered whether residents understood the effort it took to haul away their unwanted food scraps and discarded, disposable knick-knacks.)"></textarea>
+                    <label class="block text-sm font-medium text-gray-700">5. STORY (Background/History):</label>
+                    <textarea id="p1_s5_story" rows="3" class="sentence-input" placeholder="A piece of relevant history or background detail. (eg For almost ten years, the same route had become a map leaving a scar in his memory.)"></textarea>
+                    <label class="block text-sm font-medium text-gray-700">6. STORY (Background/History):</label>
+                    <textarea id="p1_s6_story" rows="3" class="sentence-input" placeholder="The final story detail for this paragraph. (eg Despite the grind, he persevered with only a few short months remaining til his retirement.)"></textarea>
+                </div>
+
+                <!-- Paragraph 2: WHERE (Orientation) -->
+                <div id="p2" class="space-y-3 mb-8 p-4 bg-gray-50 rounded-lg border-l-4 border-blue-400 shadow-md">
+                    <h3 class="font-bold text-lg text-blue-800">Paragraph 2: WHERE (6 Sentences)</h3>
+                    <p class="text-xs text-gray-500 italic">Focus: Description & Story</p>
+                    <label class="block text-sm font-medium text-gray-700">1. ACTION (Must start paragraph):</label>
+                    <textarea id="p2_s1_action" rows="3" class="sentence-input" placeholder="A new action that transitions the reader. (eg Releasing the brake and nudging the accelerator, he inched toward the next home with a blood-red, Ford Ranger parked in the drive.)"></textarea>
+                    <label class="block text-sm font-medium text-gray-700">2. DESCRIPTION:</label>
+                    <textarea id="p2_s2_descr" rows="1" class="sentence-input" placeholder="Vivid detail about the place."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">3. DESCRIPTION:</label>
+                    <textarea id="p2_s3_descr" rows="1" class="sentence-input" placeholder="Another distinct descriptive detail of the scene."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">4. THINKING / FEELING (Character Internal):</label>
+                    <textarea id="p2_s4_int" rows="1" class="sentence-input" placeholder="The character's thoughts or feelings regarding the location."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">5. STORY (Background/History):</label>
+                    <textarea id="p2_s5_story" rows="1" class="sentence-input" placeholder="A piece of background/history related to the location."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">6. STORY (Background/History):</label>
+                    <textarea id="p2_s6_story" rows="1" class="sentence-input" placeholder="The final story detail for this paragraph."></textarea>
+                </div>
+
+                <!-- Paragraph 3: WHAT (Orientation) -->
+                <div id="p3" class="space-y-3 mb-8 p-4 bg-gray-50 rounded-lg border-l-4 border-blue-400 shadow-md">
+                    <h3 class="font-bold text-lg text-blue-800">Paragraph 3: WHAT (6 Sentences)</h3>
+                    <p class="text-xs text-gray-500 italic">Focus: Description & Story (Setting up the problem)</p>
+                    <label class="block text-sm font-medium text-gray-700">1. ACTION (Must start paragraph):</label>
+                    <textarea id="p3_s1_action" rows="3" class="sentence-input" placeholder="The action that leads directly to the problem. (eg Merv grinned with satisfaction as his vehicle approached the final bin.)"></textarea>
+                    <label class="block text-sm font-medium text-gray-700">2. DESCRIPTION:</label>
+                    <textarea id="p3_s2_descr" rows="1" class="sentence-input" placeholder="A vivid detail immediately before the crisis."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">3. DESCRIPTION:</label>
+                    <textarea id="p3_s3_descr" rows="1" class="sentence-input" placeholder="A final detail of the stable scene."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">4. THINKING / FEELING (Character Internal):</label>
+                    <textarea id="p3_s4_int" rows="1" class="sentence-input" placeholder="A moment of quiet reflection/apprehension."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">5. STORY (Background/History):</label>
+                    <textarea id="p3_s5_story" rows="1" class="sentence-input" placeholder="A story detail that foreshadows the problem."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">6. STORY (Background/History):</label>
+                    <textarea id="p3_s6_story" rows="1" class="sentence-input" placeholder="The final story detail for the orientation."></textarea>
+                </div>
+
+                <!-- Paragraph 4: TENSION (Rising Action) -->
+                <div id="p4" class="space-y-3 mb-8 p-4 bg-gray-50 rounded-lg border-l-4 border-red-400 shadow-md">
+                    <h3 class="font-bold text-lg text-red-800">Paragraph 4: TENSION (6 Sentences)</h3>
+                    <p class="text-xs text-gray-500 italic">Focus: Atmosphere & Story</p>
+                    <label class="block text-sm font-medium text-gray-700">1. ACTION (Must start paragraph):</label>
+                    <textarea id="p4_s1_action" rows="1" class="sentence-input" placeholder="The problem or threat appears (eg He winced as a dazzling sparkle struck his eyes.)."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">2. ATMOSPHERE:</label>
+                    <textarea id="p4_s2_atmos" rows="1" class="sentence-input" placeholder="Mood or environmental detail (sound, light, smell)."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">3. ATMOSPHERE:</label>
+                    <textarea id="p4_s3_atmos" rows="1" class="sentence-input" placeholder="Another atmosphere detail showing escalation."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">4. ATMOSPHERE:</label>
+                    <textarea id="p4_s4_atmos" rows="1" class="sentence-input" placeholder="The climax of the atmospheric shift."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">5. THINKING / FEELING (Character Internal):</label>
+                    <textarea id="p4_s5_int" rows="1" class="sentence-input" placeholder="How the character reacts internally to the danger."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">6. STORY (Background/History):</label>
+                    <textarea id="p4_s6_story" rows="1" class="sentence-input" placeholder="A flashback or background detail that intensifies the fear."></textarea>
+                </div>
+
+                <!-- Paragraph 5: COMPLICATION (Rising Action) -->
+                <div id="p5" class="space-y-3 mb-8 p-4 bg-gray-50 rounded-lg border-l-4 border-red-400 shadow-md">
+                    <h3 class="font-bold text-lg text-red-800">Paragraph 5: COMPLICATION (6 Sentences)</h3>
+                    <p class="text-xs text-gray-500 italic">Focus: Atmosphere & Story</p>
+                    <label class="block text-sm font-medium text-gray-700">1. ACTION (Must start paragraph):</label>
+                    <textarea id="p5_s1_action" rows="3" class="sentence-input" placeholder="The action taken to confront the problem. (With the diamond ring burning in one hand, and his phone in the other, he considered who might be best to call.)"></textarea>
+                    <label class="block text-sm font-medium text-gray-700">2. ATMOSPHERE:</label>
+                    <textarea id="p5_s2_atmos" rows="1" class="sentence-input" placeholder="A new or intensified atmospheric detail."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">3. ATMOSPHERE:</label>
+                    <textarea id="p5_s3_atmos" rows="1" class="sentence-input" placeholder="Another atmosphere detail showing external challenge."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">4. ATMOSPHERE:</label>
+                    <textarea id="p5_s4_atmos" rows="1" class="sentence-input" placeholder="The peak of the crisis atmosphere."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">5. THINKING / FEELING (Character Internal):</label>
+                    <textarea id="p5_s5_int" rows="1" class="sentence-input" placeholder="A key internal decision or emotional crash."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">6. STORY (Background/History):</label>
+                    <textarea id="p5_s6_story" rows="1" class="sentence-input" placeholder="A story detail that guides the character's choice."></textarea>
+                </div>
+
+                <!-- Paragraph 6: RESOLUTION (Climax) -->
+                <div id="p6" class="space-y-3 mb-8 p-4 bg-gray-50 rounded-lg border-l-4 border-green-400 shadow-md">
+                    <h3 class="font-bold text-lg text-green-800">Paragraph 6: RESOLUTION (5 Sentences)</h3>
+                    <p class="text-xs text-gray-500 italic">Focus: Action & Story (Immediate ending)</p>
+                    <label class="block text-sm font-medium text-gray-700">1. ACTION (Must start paragraph):</label>
+                    <textarea id="p6_s1_action" rows="1" class="sentence-input" placeholder="The final decisive action that resolves the plot."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">2. ACTION (Immediate Aftermath):</label>
+                    <textarea id="p6_s2_action" rows="1" class="sentence-input" placeholder="The consequence of the final action."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">3. STORY (Reflection):</label>
+                    <textarea id="p6_s3_story" rows="1" class="sentence-input" placeholder="A final story detail showing what was truly lost or gained."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">4. STORY (Reflection):</label>
+                    <textarea id="p6_s4_story" rows="1" class="sentence-input" placeholder="A reflective story detail on the larger meaning."></textarea>
+                    <label class="block text-sm font-medium text-gray-700">5. STORY (Final Thought):</label>
+                    <textarea id="p6_s5_story" rows="1" class="sentence-input" placeholder="The last, resonant image or idea."></textarea>
+                </div>
+                
+                <!-- Dialogue Input (Optional - fits wherever needed) -->
+                <div class="space-y-3 mb-8 p-4 bg-purple-50 rounded-lg border-l-4 border-purple-400 shadow-md">
+                    <h3 class="font-bold text-lg text-purple-800">Optional Dialogue (Fits where needed)</h3>
+                    <p class="text-xs text-gray-500 italic">Dialogue is kept to a strict minimum. Paste lines in full, including speaker tags (e.g., "Yes," she whispered, "it's done.").</p>
+                    <textarea id="dialogue_input" rows="3" class="sentence-input" placeholder="Enter dialogue here. You must manually place it into the appropriate paragraph."></textarea>
+                </div>
+
+
+                <button onclick="combineAndAnalyze();" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg mt-4 transition duration-200">
+                    Combine & Analyze Draft 🔍
+                </button>
+            </div>
+
+            <!-- Tab 3: Editor -->
+            <div id="editor" class="tab-content">
+                <h2 class="text-xl font-semibold text-blue-700 mb-4">3. The Editor (Analysis & Revision)</h2>
+                
+                <div id="scorecard" class="bg-gray-50 p-4 rounded-lg mb-6 border border-gray-200">
+                    <h3 class="text-lg font-bold mb-2">Revision Scorecard</h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <p><strong>Word Count:</strong> <span id="count-word" class="font-semibold text-gray-800">0</span></p>
+                        <p><strong>Total Weak Words Found:</strong> <span id="count-weak" class="font-semibold text-red-600">0</span></p>
+                        <p><strong>Weak Word Percentage:</strong> <span id="count-percent" class="font-bold text-xl text-red-600">0%</span></p>
+                        <div class="col-span-2">
+                             <p><strong>Target Goal Status:</strong> <span id="target-status" class="font-bold text-green-600">Awaiting Analysis...</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Repetition Check -->
+                 <div id="repetition-check" class="bg-red-50 p-4 rounded-lg mb-6 border border-red-200">
+                    <h3 class="text-lg font-bold text-red-700 mb-2">🔄 Repetition Check (Significant Words)</h3>
+                    <p class="text-sm text-red-600 mb-2">Total Repeated Significant Words (3+ times): <span id="count-rep-total" class="font-semibold">0</span></p>
+                    <p class="text-xs italic">Fix Strategy: Use synonyms or pronouns to vary prose.</p>
+                    <p id="list-rep-words" class="text-sm font-mono mt-2 break-all"></p>
+                </div>
+
+
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">Word Check Breakdown & Fixes 🖍️</h3>
+                <div id="breakdown-container" class="space-y-3 text-sm">
+                    <!-- Analysis results will be inserted here -->
+                </div>
+                
+                <hr class="my-6">
+
+                <h3 class="text-xl font-semibold text-blue-700 mb-4">Live Editing Window ✏️</h3>
+                <p class="text-sm text-gray-600 mb-4">Edit the text below. Weak words are <strong>highlighted in color</strong>. Repeated words (3+ times) are <strong>underlined</strong>. Click <strong>Re-Check Draft</strong> after editing.</p>
+
+                <!-- Hidden textarea to hold raw, non-HTML text -->
+                <textarea id="live-editor" rows="15" class="w-full p-4 border-4 border-blue-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-base resize-y hidden"></textarea>
+                
+                <!-- Visual Editor (contentEditable div) is created dynamically -->
+
+                <div class="flex space-x-4 mt-4">
+                    <button onclick="analyzeDraft(true);" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition duration-200">
+                        Re-Check Draft
+                    </button>
+                    <button onclick="copyToClipboard();" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition duration-200">
+                        Copy Clean Text to Clipboard
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 4: Tips -->
+            <div id="tips" class="tab-content">
+                <h2 class="text-xl font-semibold text-blue-700 mb-4">4. Story Tips (Reference) 💡</h2>
+                <div class="space-y-6">
+                    <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
+                        <h3 class="text-lg font-bold text-red-700 mb-2">Mr C's "1-1-1-1" Story Format</h3>
+                        <!-- FIX: Removed markdown bolding (**) -->
+                        <p class="text-sm">Your story must focus on <strong>1 Adult Character</strong> in <strong>1 Interesting Place</strong> dealing with <strong>1 Problem</strong> that gets worse over <strong>1 Minute</strong>. Start near the problem to maximize tension.</p>
+                    </div>
+                    
+                    <div class="bg-indigo-50 p-4 rounded-lg border-l-4 border-indigo-500">
+                        <h3 class="text-lg font-bold text-indigo-700 mb-2">The 7 Author Sentence Types (Crucial!)</h3>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                            <!-- FIX: Removed markdown bolding (**) -->
+                            <li><strong>Action:</strong> (Must begin every paragraph). Character performs a clear, specific action. Use sparingly otherwise.</li>
+                            <li><strong>Description:</strong> Vivid details about things/people.</li>
+                            <li><strong>Story:</strong> Interesting, un-seeable details (background, history, past events).</li>
+                            <li><strong>Atmosphere:</strong> Mood or environmental details (weather, light, sounds).</li>
+                            <li><strong>Thinking:</strong> Character's internal thoughts or logic.</li>
+                            <li><strong>Feeling:</strong> Character's internal emotional state.</li>
+                            <li><strong>Dialogue:</strong> Spoken words. Keep to a strict minimum.</li>
+                        </ul>
+                        <div class="mt-3 text-xs p-2 bg-indigo-100 rounded">
+                            <p class="font-bold">Distribution Strategy:</p>
+                            <p>Orientation (P1-P3): Heavy use of Description and Story.</p>
+                            <p>Rising Action (P4-P5): Heavy use of Atmosphere and Story.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-500">
+                        <h3 class="text-lg font-bold text-yellow-700 mb-2">Narrative Arc & Polish</h3>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                            <!-- FIX: Removed markdown bolding (**) -->
+                            <li><strong>Pacing:</strong> The entire 1 Minute is built on tension and complication getting worse.</li>
+                            <li>(FLASHBACK): Reserved for Senior Writers (Story Sentence Type) to meet word count and deepen motivation.</li>
+                            <li><strong>Resolution:</strong> End the story immediately after the outcome.</li>
+                            <li><strong>Prose:</strong> Use great verbs and great adjectives (replace the highlighted words in the Editor).</li>
+                            <li><strong>Discipline:</strong> Adhere to your <strong>Word Budget</strong> and <strong>Avoid Repetition</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STRUCTURE: List of weak words and their corresponding CSS class/color for highlighting ---
+        const WEAK_WORD_CATEGORIES = {
+            'Weak Adverbs': {
+                color: 'color-weak-adverbs',
+                words: ['slowly', 'quickly', 'nervously', 'happily', 'sadly', 'angrily', 'gentrily', 'really', 'loudly', 'softly', 'quietly', 'suddenly', 'carefully', 'badly', 'barely', 'easily', 'clearly', 'hopefully', 'definitely', 'completely'],
+                fix: 'Use stronger verbs to show, not tell. (e.g., crept instead of walked slowly)'
+            },
+            'Flat Verbs': {
+                color: 'color-flat-verbs',
+                words: ['began', 'started', 'seemed', 'tried', 'decided', 'thought', 'believed', 'wanted', 'hoped', 'meant', 'knew', 'felt'],
+                fix: 'Replace with a verb that conveys the action/state more specifically. (e.g., resolved instead of decided)'
+            },
+            'Weak Verbs (To Be)': {
+                color: 'color-weak-verbs',
+                words: ['was', 'were', 'is', 'are', 'has', 'had', 'have', 'be', 'being', 'get', 'got', 'getting', 'gotten', 'went'],
+                fix: 'Convert to active voice; use specific action verbs. (e.g., Dust coated instead of Dust was on)'
+            },
+            'Filter Words': {
+                color: 'color-filter-words',
+                words: ['thought', 'felt', 'saw', 'heard', 'wondered', 'realised', 'noticed', 'wanted', 'smelled', 'tasted'],
+                fix: 'Remove the filter word and write the sensory experience. (e.g., The cold seeped instead of She felt the cold)'
+            },
+            'Bad Starts': {
+                color: 'color-bad-starts',
+                // Full list of bad starts as requested
+                words: ['The', 'It', 'A', 'An', 'He', 'She', 'His', 'Her', 'This', 'These', 'They', 'Those', 'Then', 'There', 'Suddenly'],
+                fix: 'Vary sentence starts. Start with the action or a descriptive phrase.'
+            },
+            'Just Bad': {
+                color: 'color-just-bad',
+                words: ['was about to', 'continued to', 'it had been', 'there had been', 'there was', 'was able to', 'used to be', 'was going to', 'didn\'t know'],
+                fix: 'Use a single, powerful verb. (e.g., teetered instead of was about to fall)'
+            },
+            'Stop Words (Modals/Filler)': {
+                color: 'color-stop-words',
+                words: ['could', 'should', 'would', 'but', 'can', 'or so', 'if that', 'not or', 'here do', 'does did', 'didn\'t to', 'in on', 'at by', 'with from', 'again only', 'very will', 'won\'t just', 'really quite', 'came became', 'might must', 'almost nearly', 'and so', 'just'],
+                fix: 'Tighten the sentence structure. Use modals/conjunctions sparingly.'
+            },
+            'Fake Stuff': {
+                color: 'color-fake-stuff',
+                words: ['suddenly', 'out of nowhere', 'without warning', 'before he knew it', 'to her horror', 'just then', 'a few moments later'],
+                fix: 'Let the action speak for itself. (e.g., The light died instead of Suddenly, the light went out)'
+            },
+            'Basic Verbs': {
+                color: 'color-basic-verbs',
+                words: ['walked', 'ran', 'stopped', 'started', 'saw', 'heard', 'liked', 'stood', 'came', 'moved', 'turned', 'said', 'sat', 'looked'],
+                fix: 'Replace with a verb that shows how the action happened. (e.g., shuffled, stalked, lurched)'
+            },
+            'Basic Words': {
+                color: 'color-basic-words',
+                words: ['good', 'bad', 'nice', 'mad', 'sad', 'happy', 'fun', 'scared', 'big', 'small', 'angry', 'afraid', 'tired', 'hungry', 'lazy', 'loud', 'quiet', 'fast', 'slow', 'hot', 'cold', 'huge'],
+                fix: 'Use sensory, descriptive adjectives. (e.g., gargantuan instead of big, searing instead of hot)'
+            }
+        };
+
+        let currentStoryText = "";
+        
+        // --- TAB MANAGEMENT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetTab = tab.getAttribute('data-tab');
+
+                    tabs.forEach(t => {
+                        t.classList.remove('text-blue-800', 'border-blue-600', 'active');
+                        t.classList.add('text-gray-600', 'border-transparent');
+                    });
+                    
+                    tab.classList.add('text-blue-800', 'border-blue-600', 'active');
+                    tab.classList.remove('text-gray-600', 'border-transparent');
+
+                    tabContents.forEach(content => {
+                        content.classList.remove('active-tab-content');
+                        if (content.id === targetTab) {
+                            content.classList.add('active-tab-content');
+                        }
+                    });
+
+                    // If switching to editor, ensure the live editor text is synchronized
+                    if (targetTab === 'editor') {
+                         const liveEditor = document.getElementById('live-editor');
+                         const draftInput = document.getElementById('story-draft-input');
+                         const visualEditor = document.getElementById('visual-editor');
+                         
+                         // If the visual editor exists, synchronize the raw text from it.
+                         if (visualEditor) {
+                             // CRITICAL FIX: Ensure innerText is used to get the non-HTML raw content
+                             liveEditor.value = visualEditor.innerText.replace(/(\n\s*\n)+/g, '\n\n').trim();
+                         }
+                         
+                         // If the live editor is empty, sync from the structured draft input
+                         if (!liveEditor.value.trim() && draftInput.value.trim()) {
+                             liveEditor.value = draftInput.value;
+                         }
+                         
+                         // Run analysis automatically if text exists
+                         if (liveEditor.value.trim()) {
+                             analyzeDraft(true); // Always re-analyze on tab switch to ensure highlighting is fresh
+                         }
+                    }
+                });
+            });
+
+            // Initial setup: activate the first tab
+            document.querySelector('.tab-btn[data-tab="blueprint"]').click();
+        });
+
+        // --- COMBINE AND ANALYZE DRAFT FUNCTION ---
+        const PARAGRAPH_STRUCTURE = {
+            'p1': ['action', 'descr', 'descr', 'int', 'story', 'story'],
+            'p2': ['action', 'descr', 'descr', 'int', 'story', 'story'],
+            'p3': ['action', 'descr', 'descr', 'int', 'story', 'story'],
+            'p4': ['action', 'atmos', 'atmos', 'atmos', 'int', 'story'],
+            'p5': ['action', 'atmos', 'atmos', 'atmos', 'int', 'story'],
+            'p6': ['action', 'action', 'story', 'story', 'story']
+        };
+
+        function combineAndAnalyze() {
+            let fullDraft = [];
+            
+            for (const [pId, types] of Object.entries(PARAGRAPH_STRUCTURE)) {
+                let paragraphText = [];
+                let pEmpty = true;
+                
+                types.forEach((type, index) => {
+                    const inputId = `${pId}_s${index + 1}_${type.replace('int', 'int')}`;
+                    const inputEl = document.getElementById(inputId);
+                    if (inputEl && inputEl.value.trim()) {
+                        paragraphText.push(inputEl.value.trim());
+                        pEmpty = false;
+                    }
+                });
+                
+                if (!pEmpty) {
+                    // Join sentences with a space and push the paragraph to the array
+                    fullDraft.push(paragraphText.join(' '));
+                }
+            }
+            
+            const dialogueEl = document.getElementById('dialogue_input');
+            if (dialogueEl && dialogueEl.value.trim()) {
+                fullDraft.push(dialogueEl.value.trim());
+            }
+
+            // Join paragraphs with two newlines
+            const combinedText = fullDraft.join('\n\n'); 
+
+            if (!combinedText.trim()) {
+                showToast('Please enter at least one sentence in the structured draft fields.');
+                return;
+            }
+
+            document.getElementById('story-draft-input').value = combinedText;
+            analyzeDraft(false);
+        }
+
+        // --- CORE ANALYSIS FUNCTION (FIXED Placeholder Logic) ---
+        function analyzeDraft(isRecheck = false) {
+            
+            const liveEditor = document.getElementById('live-editor');
+            
+            // Determine the source text: structured draft input or current live editor content
+            let sourceText;
+            if (isRecheck) {
+                // If rechecking, the source is the raw text from the hidden textarea (synced from visual editor)
+                sourceText = liveEditor.value.trim();
+            } else {
+                // If initial analysis, the source is the combined draft input
+                sourceText = document.getElementById('story-draft-input').value.trim();
+            }
+
+            currentStoryText = sourceText;
+            
+            if (!currentStoryText) {
+                showToast('The draft is empty.');
+                return;
+            }
+
+            // Move to Editor tab if not a re-check
+            if (!isRecheck) {
+                document.querySelector('[data-tab=editor]').click();
+                // Set the raw text editor content for the first time
+                liveEditor.value = currentStoryText; 
+            }
+            
+            // Text for word counting and repetition analysis (pure lowercase, no punctuation)
+            const wordsForCount = currentStoryText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 0);
+            const wordCount = wordsForCount.length;
+            let totalWeakWords = 0;
+            
+            // Text we will modify with placeholders - use the original text
+            let highlightedText = currentStoryText; 
+            const repetitionMap = {};
+
+            // Clear previous breakdown
+            const breakdownContainer = document.getElementById('breakdown-container');
+            breakdownContainer.innerHTML = '';
+            
+            // --- 1. WEAK WORD CHECK (Highlighting Phase 1: General Weak Words) ---
+            
+            for (const [categoryName, categoryData] of Object.entries(WEAK_WORD_CATEGORIES)) {
+                
+                // Skip Bad Starts for now, as it requires special sentence/segment handling (Phase 2)
+                if (categoryName === 'Bad Starts') continue; 
+                
+                let foundWords = new Set();
+                let categoryCount = 0;
+                
+                categoryData.words.forEach(weakWord => {
+                    // Regex for whole word matching, case-insensitive
+                    // Lookbehind/lookahead ensures no match inside an existing placeholder marker: (?<!\[\[[^\s:]+:) and (?!\s*\]\])
+                    const regex = new RegExp(`\\b(${weakWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b(?![^\\[\\]]*\\]\\])(?![^\\w]*\\]\\])`, 'gi');
+                    
+                    highlightedText = highlightedText.replace(regex, (match, word) => {
+                        foundWords.add(word.toLowerCase());
+                        categoryCount++;
+                        // Use a unique placeholder format
+                        return `[[${categoryData.color}:${word}]]`;
+                    });
+                });
+
+                // Update total weak words
+                totalWeakWords += categoryCount;
+                
+                // Insert breakdown into the container
+                const colorClass = categoryData.color;
+                const foundList = Array.from(foundWords).join(', ') || '—';
+                const fixText = categoryData.fix; 
+
+                const html = `
+                    <div class="p-3 rounded-lg border-l-4 border-blue-300 bg-blue-50">
+                        <p class="font-bold text-gray-800"><span class="inline-block px-2 rounded-full ${colorClass}"></span> ${categoryName} (Count: ${categoryCount})</p>
+                        <p class="text-xs italic mt-1 text-gray-700">${fixText}</p>
+                        <p class="text-sm font-mono mt-2 break-all">${foundList}</p>
+                    </div>
+                `;
+                breakdownContainer.innerHTML += html;
+            }
+            
+            // --- 2. WEAK WORD CHECK (Phase 2: Bad Starts - WORKING) ---
+            {
+                const categoryData = WEAK_WORD_CATEGORIES['Bad Starts'];
+                let badStartsCount = 0;
+                let foundBadStarts = new Set();
+
+                // Split by common sentence terminators and paragraph breaks, KEEPING the terminators in the array.
+                const segmentSeparators = /(\.|\?|!|\n\n)/g;
+                const segments = highlightedText.split(segmentSeparators);
+                
+                highlightedText = segments.map(segment => {
+                    // If it's a separator, return it as is.
+                    if (segment.match(segmentSeparators) || !segment.trim()) {
+                        return segment;
+                    }
+
+                    const trimmedSegment = segment.trimStart();
+                    // Preserve leading whitespace
+                    const leadingWhitespace = segment.substring(0, segment.indexOf(trimmedSegment)); 
+                    
+                    let modifiedSegment = trimmedSegment;
+                    let matchFound = false;
+
+                    for (const weakWord of categoryData.words) {
+                        // Match word at the start of the trimmed segment, followed by a word boundary
+                        // Ensures: "The quick" matches, but "Another The" does not.
+                        const pattern = new RegExp(`^(${weakWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'i');
+                        const match = trimmedSegment.match(pattern);
+
+                        if (match) {
+                            const originalMatch = match[1]; // The actual matched word (preserving case)
+                            
+                            // Check if the matched word is ALREADY part of a placeholder (it shouldn't be for Bad Starts, but safe)
+                            if (originalMatch.includes('[[')) continue;
+
+                            // Create placeholder and replace it in the segment start
+                            const placeholder = `[[${categoryData.color}:${originalMatch}]]`;
+                            
+                            // Replace only the first instance at the start
+                            modifiedSegment = modifiedSegment.replace(pattern, placeholder); 
+                            
+                            foundBadStarts.add(originalMatch.toLowerCase());
+                            badStartsCount++;
+                            matchFound = true;
+                            break; // Only mark the first bad start in a segment
+                        }
+                    }
+                    
+                    // Re-add the leading whitespace before returning the segment
+                    return leadingWhitespace + modifiedSegment;
+
+                }).join('');
+
+                // Update total weak words and add Bad Starts breakdown
+                totalWeakWords += badStartsCount;
+                
+                const badStartsHtml = `
+                    <div class="p-3 rounded-lg border-l-4 border-blue-300 bg-blue-50">
+                        <p class="font-bold text-gray-800"><span class="inline-block px-2 rounded-full ${categoryData.color}"></span> Bad Starts (Count: ${badStartsCount})</p>
+                        <p class="text-xs italic mt-1 text-gray-700">${categoryData.fix}</p>
+                        <p class="text-sm font-mono mt-2 break-all">${Array.from(foundBadStarts).join(', ') || '—'}</p>
+                    </div>
+                `;
+                // Find where to insert Bad Starts (usually after Filter Words)
+                const targetCategory = 'Filter Words';
+                const targetDiv = breakdownContainer.querySelector(`p.font-bold:has(span[class*="${WEAK_WORD_CATEGORIES[targetCategory].color}"])`)?.closest('div.p-3');
+                if (targetDiv) {
+                    targetDiv.insertAdjacentHTML('afterend', badStartsHtml);
+                } else {
+                    breakdownContainer.innerHTML += badStartsHtml;
+                }
+            }
+
+
+            // --- 3. REPETITION CHECK (Highlighting Phase 3: Repetition) ---
+            const significantWords = wordsForCount.filter(word => {
+                if (word.length < 4) return false;
+                // Ignore words that are themselves weak words (to avoid double-highlighting non-strong words)
+                const isWeak = Object.values(WEAK_WORD_CATEGORIES).some(category => category.words.map(w => w.toLowerCase()).includes(word));
+                if (isWeak) return false;
+                return true;
+            });
+
+            significantWords.forEach(word => {
+                repetitionMap[word] = (repetitionMap[word] || 0) + 1;
+            });
+
+            let repeatedWordsList = [];
+            
+            for (const [word, count] of Object.entries(repetitionMap)) {
+                if (count >= 3) {
+                    repeatedWordsList.push(`${word}`);
+                }
+            }
+            
+            // Apply repetition underline using a placeholder
+            let totalRepetitions = 0;
+            const repetitionColor = 'color-repetition';
+            
+            repeatedWordsList.forEach(repWord => {
+                // Use a non-capturing group to match the word
+                // Only replace if NOT already inside a placeholder (to prevent nesting)
+                const regex = new RegExp(`\\b(${repWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b(?![^\\[\\]]*\\]\\])(?![^\\w]*\\]\\])`, 'gi');
+                
+                // Replace in the text that already contains weak word placeholders
+                highlightedText = highlightedText.replace(regex, (match, word) => {
+                    // Check if the word is already wrapped by a placeholder (double check)
+                    if (match.includes('[[')) {
+                        return match; 
+                    }
+                    totalRepetitions++;
+                    // Use a placeholder for the repetition style
+                    return `[[${repetitionColor}:${word}]]`;
+                });
+            });
+
+
+            // Update Repetition Check UI
+            document.getElementById('count-rep-total').textContent = totalRepetitions;
+            document.getElementById('list-rep-words').textContent = repeatedWordsList.map(w => `${w}`).join(' | ') || 'No excessive repetition found.';
+
+            // --- 4. CALCULATE SCORE & UPDATE UI ---
+            const weakWordPercentage = wordCount > 0 ? ((totalWeakWords / wordCount) * 100).toFixed(2) : 0;
+            
+            document.getElementById('count-word').textContent = wordCount;
+            document.getElementById('count-weak').textContent = totalWeakWords;
+            document.getElementById('count-percent').textContent = weakWordPercentage + '%';
+            
+            const targetStatus = document.getElementById('target-status');
+            const percent = parseFloat(weakWordPercentage);
+
+            if (percent <= 2.0) {
+                targetStatus.textContent = 'SENIOR WRITER LEVEL! Prose is tight and polished. (Goal: <10%)';
+                targetStatus.className = 'font-bold text-lg text-green-600';
+            } else if (percent <= 5.0) {
+                targetStatus.textContent = 'MIDDLE WRITER LEVEL. Good start, focus on tightening verbs/adverbs. (Goal: <20%)';
+                targetStatus.className = 'font-bold text-lg text-yellow-600';
+            } else {
+                targetStatus.textContent = 'JUNIOR WRITER LEVEL. Needs significant revision to strengthen verbs and cut filler. (Goal: <30%)';
+                targetStatus.className = 'font-bold text-lg text-red-600';
+            }
+
+
+            // --- 5. RENDER HIGHLIGHTED TEXT (CRITICAL FIX FOR VISIBLE PLACEHOLDERS) ---
+            
+            // 5a. Convert newlines for HTML rendering
+            // We use <br> to handle simple single newlines, but relies on white-space: pre-wrap for paragraph breaks.
+            let finalHighlightedHTML = highlightedText;
+
+            // 5b. Replace ALL placeholders with HTML spans
+            // CRITICAL FIX: The regex ensures all [[CLASS:WORD]] placeholders are converted to HTML <span> tags.
+            finalHighlightedHTML = finalHighlightedHTML.replace(/\[\[(color-[^:]+):([^\]]+?)\]\]/g, (match, colorClass, word) => {
+                // Ensure the word hasn't been accidentally escaped or broken during the process
+                const cleanedWord = word.replace(/<br>/g, ''); 
+                return `<span class="${colorClass} rounded-sm px-0.5">${cleanedWord}</span>`;
+            });
+            
+            const visualEditor = document.getElementById('visual-editor') || createVisualEditor(liveEditor);
+            
+            // Set the innerHTML of the visual editor
+            visualEditor.innerHTML = finalHighlightedHTML;
+            // Ensure the raw text area is updated from the visual editor's content (without HTML)
+            liveEditor.value = visualEditor.innerText.replace(/(\n\s*\n)+/g, '\n\n').trim();
+        }
+
+        function createVisualEditor(liveEditor) {
+            const visualEditor = document.createElement('div');
+            visualEditor.id = 'visual-editor';
+            visualEditor.contentEditable = 'true';
+            visualEditor.className = 'w-full p-4 border-4 border-blue-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-base resize-y min-h-[300px] leading-relaxed';
+            liveEditor.parentNode.insertBefore(visualEditor, liveEditor);
+
+            // Add an event listener to sync content back to the hidden textarea on input
+            visualEditor.addEventListener('input', () => {
+                // Use innerText to get the raw content, which will lose the highlighting
+                // Preserve double newlines for paragraph breaks
+                liveEditor.value = visualEditor.innerText.replace(/(\n\s*\n)+/g, '\n\n').trim(); 
+            });
+            return visualEditor;
+        }
+
+        // --- UTILITY FUNCTIONS ---
+        function copyToClipboard() {
+            const visualEditor = document.getElementById('visual-editor');
+            if (!visualEditor || !visualEditor.innerText) {
+                showToast('The editor is empty. Please analyze or write a draft first.');
+                return;
+            }
+            const textToCopy = visualEditor.innerText;
+
+            // Attempt to use modern API first
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showToast('✅ Clean text copied to clipboard!');
+                }).catch(() => {
+                    // Fallback for iFrames
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = textToCopy;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    showToast('✅ Clean text copied to clipboard! (Fallback)');
+                });
+            } else {
+                 // Fallback for older browsers
+                 const tempInput = document.createElement('textarea');
+                 tempInput.value = textToCopy;
+                 document.body.appendChild(tempInput);
+                 tempInput.select();
+                 document.execCommand('copy');
+                 document.body.removeChild(tempInput);
+                 showToast('✅ Clean text copied to clipboard! (Fallback)');
+            }
+        }
+        
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = 'position: fixed; bottom: 20px; right: 20px; background-color: #333; color: white; padding: 10px 20px; border-radius: 8px; z-index: 1000; opacity: 0; transition: opacity 0.5s;';
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = 1;
+            }, 10);
+
+            setTimeout(() => {
+                toast.style.opacity = 0;
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>
+
